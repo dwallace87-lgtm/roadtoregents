@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Constitutional Principles Toolbox</title>
+  <style>
+    :root{
+      --bg0:#0b1020;
+      --bg1:#0f1733;
+      --card: rgba(255,255,255,0.08);
+      --card2: rgba(255,255,255,0.10);
+      --stroke: rgba(255,255,255,0.14);
+      --text:#f4f7ff;
+      --muted: rgba(244,247,255,0.78);
+
+      --pink:#ff4fd8;
+      --cyan:#2fe7ff;
+      --lime:#7CFF6B;
+      --amber:#ffd166;
+      --violet:#a78bfa;
+      --red:#ff5c77;
+      --blue:#63b3ff;
+
+      --shadow: 0 18px 45px rgba(0,0,0,0.45);
+      --radius: 22px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Inter, Arial, sans-serif;
+      color:var(--text);
+      overflow:hidden;
+      background:
+        radial-gradient(1200px 700px at 15% 15%, rgba(47,231,255,0.18), transparent 55%),
+        radial-gradient(900px 600px at 85% 25%, rgba(255,79,216,0.16), transparent 55%),
+        radial-gradient(800px 600px at 50% 95%, rgba(124,255,107,0.12), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+
+    /* Slide stage is locked to 16:9 */
+    .stage{
+      position:relative;
+      width:min(100vw, calc(100vh * (16/9)));
+      height:min(100vh, calc(100vw * (9/16)));
+      margin:auto;
+      top:50%;
+      transform: translateY(-50%);
+      padding: clamp(14px, 2.2vw, 26px);
+    }
+
+    .deck{
+      height:100%;
+      width:100%;
+      border-radius: calc(var(--radius) + 6px);
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.04);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .slide{
+      position:absolute;
+      inset:0;
+      padding: clamp(16px, 2.6vw, 34px);
+      display:none;
+    }
+    .slide.active{ display:block; }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom: clamp(10px, 1.4vw, 18px);
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,0.06);
+      font-weight:700;
+      letter-spacing:0.3px;
+      color: var(--muted);
+      font-size: clamp(12px, 1.2vw, 14px);
+    }
+
+    .title{
+      font-size: clamp(34px, 4.4vw, 62px);
+      line-height:1.05;
+      margin: 6px 0 10px;
+      font-weight: 900;
+      letter-spacing:-0.7px;
+    }
+
+    .subtitle{
+      margin:0;
+      color: var(--muted);
+      font-size: clamp(16px, 1.8vw, 22px);
+      line-height:1.25;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(12px, 2vw, 22px);
+      height: calc(100% - 74px);
+    }
+
+    .card{
+      border-radius: var(--radius);
+      border:1px solid var(--stroke);
+      background: var(--card);
+      padding: clamp(14px, 2vw, 22px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .card h3{
+      margin:0 0 10px;
+      font-size: clamp(16px, 1.7vw, 22px);
+      letter-spacing:0.2px;
+    }
+
+    .p{
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: clamp(14px, 1.45vw, 18px);
+      line-height:1.25;
+    }
+
+    .bullets{
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: clamp(14px, 1.45vw, 18px);
+      line-height:1.25;
+    }
+    .bullets li{ margin: 6px 0; }
+
+    .highlight{
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 900;
+      color:#0b1020;
+      display:inline-block;
+      transform: translateY(-1px);
+      white-space:nowrap;
+    }
+    .h-cyan{ background: var(--cyan); }
+    .h-pink{ background: var(--pink); }
+    .h-lime{ background: var(--lime); }
+    .h-amber{ background: var(--amber); }
+    .h-violet{ background: var(--violet); }
+    .h-red{ background: var(--red); }
+    .h-blue{ background: var(--blue); }
+
+    .big-def{
+      font-size: clamp(18px, 2.2vw, 26px);
+      line-height:1.18;
+      margin: 8px 0 12px;
+      font-weight: 800;
+    }
+
+    .badge-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 8px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,0.07);
+      font-weight:800;
+      font-size: clamp(13px, 1.25vw, 15px);
+    }
+    .badge .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--cyan);
+      box-shadow: 0 0 18px rgba(47,231,255,0.55);
+    }
+
+    .quote{
+      border-left: 5px solid rgba(255,255,255,0.22);
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      margin-top: 10px;
+    }
+    .quote .p{ margin:0; }
+
+    .mnemonic{
+      font-size: clamp(15px, 1.55vw, 20px);
+      line-height:1.2;
+      margin:0;
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .stem{
+      margin: 10px 0 0;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px dashed rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      font-size: clamp(14px, 1.45vw, 18px);
+      line-height:1.25;
+    }
+    .stem b{ color: var(--text); }
+
+    .footer{
+      position:absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      color: rgba(244,247,255,0.62);
+      font-size: clamp(12px, 1.1vw, 14px);
+    }
+
+    .controls{
+      display:flex; gap:10px; align-items:center;
+    }
+    .btn{
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 900;
+      font-size: clamp(12px, 1.1vw, 14px);
+      user-select:none;
+    }
+    .btn:hover{ background: rgba(255,255,255,0.12); }
+
+    .progress{
+      display:flex; gap:6px; align-items:center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.06);
+    }
+    .bar{
+      width: 78px; height: 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      overflow:hidden;
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--cyan), var(--pink), var(--lime));
+    }
+
+    /* Make it feel BIG */
+    .two-col{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(12px, 2vw, 22px);
+    }
+
+    .ladder{
+      display:grid;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .step{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.06);
+    }
+    .num{
+      width: 36px; height: 36px;
+      border-radius: 14px;
+      display:grid; place-items:center;
+      font-weight: 900;
+      color:#0b1020;
+    }
+    .step p{ margin:0; color: var(--muted); font-size: clamp(14px, 1.45vw, 18px); line-height:1.2; }
+    .step b{ color: var(--text); }
+
+    .kbd{
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,0.06);
+      font-weight: 900;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage">
+    <div class="deck" id="deck">
+
+      <!-- SLIDE 1: TITLE -->
+      <section class="slide active">
+        <div class="topbar">
+          <div class="chip">🧰 Constitutional Principles Toolbox</div>
+          <div class="chip">Regents-ready • fast outside info • big connections</div>
+        </div>
+
+        <h1 class="title">
+          Government Power
+          <span class="highlight h-cyan">vs</span>
+          People’s Rights
+          <span class="highlight h-pink">⚖️</span>
+        </h1>
+
+        <p class="subtitle">
+          Today you will learn <b>5 principles</b> that show up constantly on Regents:
+          <span class="highlight h-lime">Federalism</span>,
+          <span class="highlight h-amber">Checks & Balances</span>,
+          <span class="highlight h-violet">Separation of Powers</span>,
+          <span class="highlight h-blue">Judicial Review</span>,
+          <span class="highlight h-red">Individual Rights</span>.
+        </p>
+
+        <div class="two-col" style="margin-top:16px;">
+          <div class="card">
+            <h3>🎯 Your goal</h3>
+            <p class="p"><b>Be able to say:</b> “This situation is about <i>_____</i> because <i>_____</i>.”</p>
+            <ul class="bullets">
+              <li>Know the <b>definition</b></li>
+              <li>Know the <b>historical context</b></li>
+              <li>Memorize <b>one example</b> as outside info</li>
+              <li>Use the <b>sentence stem</b> in SEQs or essays</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>🕹️ How to use this deck</h3>
+            <p class="p">Press <span class="kbd">←</span> or <span class="kbd">→</span> to move slides.</p>
+            <p class="p">Or click <b>Prev</b> and <b>Next</b> below.</p>
+            <div class="badge-row">
+              <span class="badge"><span class="dot"></span> Look-for clue words</span>
+              <span class="badge"><span class="dot" style="background:var(--pink)"></span> Outside info</span>
+              <span class="badge"><span class="dot" style="background:var(--lime)"></span> Mnemonic</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div>🧠 Memorize 1 example per principle</div>
+          <div class="controls">
+            <div class="progress">
+              <span id="count1">1</span>/<span id="total1">7</span>
+              <div class="bar"><div id="bar1"></div></div>
+            </div>
+            <button class="btn" data-prev>◀ Prev</button>
+            <button class="btn" data-next>Next ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: FEDERALISM -->
+      <section class="slide">
+        <div class="topbar">
+          <div class="chip">1) 🧩 Federalism</div>
+          <div class="chip">Clue: “national + state”</div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3>✅ What it is (easy)</h3>
+            <p class="big-def">
+              <span class="highlight h-lime">Federalism</span> =
+              power is <b>shared</b> between <b>national</b> and <b>state</b> governments.
+            </p>
+
+            <h3>🕰️ Historical context students must know</h3>
+            <p class="p">
+              After the <b>Articles of Confederation</b>, people wanted a
+              <span class="highlight h-cyan">stronger national government</span>,
+              but they also feared giving it <span class="highlight h-red">too much power</span>.
+            </p>
+            <p class="p">
+              So the Constitution created a system where <b>some powers are national</b>,
+              <b>some are state</b>, and <b>some are shared</b>.
+            </p>
+
+            <div class="quote">
+              <p class="mnemonic">🧠 Mnemonic: “Fed = Feds + States”</p>
+              <p class="p">If you see the word <b>federal</b>, think “national government.” Federalism means <b>feds plus states</b>.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📌 Regents example to memorize</h3>
+            <p class="p">
+              <b>McCulloch v. Maryland (1819)</b> 🏦
+              <br />
+              The Supreme Court said states <b>cannot tax</b> the national bank because
+              <span class="highlight h-amber">federal law is supreme</span>.
+            </p>
+
+            <div class="badge-row">
+              <span class="badge"><span class="dot"></span> Clue words: state, tax, bank, national</span>
+              <span class="badge"><span class="dot" style="background:var(--pink)"></span> Outside info ready</span>
+            </div>
+
+            <div class="stem">
+              <b>Outside-info sentence stem:</b><br />
+              “In the early republic, <b>federalism</b> shaped conflicts between state and national power.
+              For example, in <b>McCulloch v. Maryland (1819)</b>, the Supreme Court ruled that a state could not interfere with a federal institution, reinforcing <b>federal supremacy</b>.”
+            </div>
+
+            <p class="p" style="margin-top:10px;">
+              <i>Regents note:</i> This idea shows up in exam questions about national vs state power.
+            </p>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div>🧩 Federalism = shared power</div>
+          <div class="controls">
+            <div class="progress">
+              <span id="count2">2</span>/<span id="total2">7</span>
+              <div class="bar"><div id="bar2"></div></div>
+            </div>
+            <button class="btn" data-prev>◀ Prev</button>
+            <button class="btn" data-next>Next ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: CHECKS AND BALANCES -->
+      <section class="slide">
+        <div class="topbar">
+          <div class="chip">2) 🛑 Checks and Balances</div>
+          <div class="chip">Clue: “stop the other branch”</div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3>✅ What it is (easy)</h3>
+            <p class="big-def">
+              <span class="highlight h-amber">Checks and balances</span> =
+              each branch can <b>stop</b> the other branches from getting <b>too powerful</b>.
+            </p>
+
+            <h3>🕰️ Historical context students must know</h3>
+            <p class="p">
+              The Founders worried about <span class="highlight h-red">tyranny</span>.
+              They believed people in power will try to gain more power.
+            </p>
+            <p class="p">
+              So they designed a government where <b>ambition blocks ambition</b>.
+              One branch can “check” another.
+            </p>
+
+            <div class="quote">
+              <p class="mnemonic">🧠 Mnemonic: “3 branches, 3 brakes”</p>
+              <p class="p">Brakes stop a car. Checks stop a branch.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📌 Regents example to memorize</h3>
+            <p class="p">
+              <b>Federalist No. 51 (James Madison)</b> 📜
+              <br />
+              Madison explains that power must be divided so each part can
+              <span class="highlight h-cyan">check</span> the others and protect the people.
+            </p>
+
+            <div class="badge-row">
+              <span class="badge"><span class="dot" style="background:var(--amber)"></span> Clue words: veto, override, confirm, impeach</span>
+              <span class="badge"><span class="dot" style="background:var(--pink)"></span> Essay-ready example</span>
+            </div>
+
+            <div class="stem">
+              <b>Outside-info sentence stem:</b><br />
+              “The Constitution created <b>checks and balances</b> to prevent tyranny.
+              James Madison argued in <b>Federalist No. 51</b> that government should be organized so each branch can <b>check</b> the others and protect public rights.”
+            </div>
+
+            <p class="p" style="margin-top:10px;">
+              <i>Quick connection:</i> Checks and balances works because powers are separated into branches.
+            </p>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div>🛑 Checks & Balances = branches can stop each other</div>
+          <div class="controls">
+            <div class="progress">
+              <span id="count3">3</span>/<span id="total3">7</span>
+              <div class="bar"><div id="bar3"></div></div>
+            </div>
+            <button class="btn" data-prev>◀ Prev</button>
+            <button class="btn" data-next>Next ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: SEPARATION OF POWERS -->
+      <section class="slide">
+        <div class="topbar">
+          <div class="chip">3) 🧱 Separation of Powers</div>
+          <div class="chip">Clue: “3 branches, 3 jobs”</div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3>✅ What it is (easy)</h3>
+            <p class="big-def">
+              <span class="highlight h-violet">Separation of powers</span> =
+              government is split into <b>three branches</b>, each with different duties.
+            </p>
+
+            <div class="badge-row">
+              <span class="badge"><span class="dot" style="background:var(--violet)"></span> Legislative: makes <b>laws</b> 🏛️</span>
+              <span class="badge"><span class="dot" style="background:var(--cyan)"></span> Executive: <b>enforces</b> laws 🧑‍⚖️</span>
+              <span class="badge"><span class="dot" style="background:var(--blue)"></span> Judicial: <b>interprets</b> laws ⚖️</span>
+            </div>
+
+            <h3 style="margin-top:14px;">🕰️ Historical context students must know</h3>
+            <p class="p">
+              The Founders did not want <b>one person</b> or <b>one branch</b> controlling everything.
+              Splitting power was meant to prevent <span class="highlight h-red">dictatorship</span>.
+            </p>
+
+            <div class="quote">
+              <p class="mnemonic">🧠 Mnemonic: “L-E-J = Laws, Execute, Judge”</p>
+              <p class="p"><b>Legislative</b> makes laws, <b>Executive</b> executes, <b>Judicial</b> judges.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📌 Regents example to memorize</h3>
+            <p class="p">
+              <b>Federalist No. 51</b> is also the big explanation that power is divided between branches.
+              Regents likes this because it is a direct “why the system exists” source.
+            </p>
+
+            <div class="stem">
+              <b>Outside-info sentence stem:</b><br />
+              “To prevent one part of government from becoming too powerful, the Constitution established
+              <b>separation of powers</b>, dividing authority among the <b>legislative</b>, <b>executive</b>, and <b>judicial</b> branches.”
+            </div>
+
+            <h3 style="margin-top:14px;">⚡ Quick check</h3>
+            <p class="p">
+              If the question says <i>“Who makes the law? Who enforces it? Who interprets it?”</i>
+              your brain should instantly say:
+              <span class="highlight h-violet">Separation of Powers</span>.
+            </p>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div>🧱 Separation of Powers = 3 branches, different jobs</div>
+          <div class="controls">
+            <div class="progress">
+              <span id="count4">4</span>/<span id="total4">7</span>
+              <div class="bar"><div id="bar4"></div></div>
+            </div>
+            <button class="btn" data-prev>◀ Prev</button>
+            <button class="btn" data-next>Next ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: JUDICIAL REVIEW -->
+      <section class="slide">
+        <div class="topbar">
+          <div class="chip">4) 🔍 Judicial Review</div>
+          <div class="chip">Clue: “unconstitutional”</div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3>✅ What it is (easy)</h3>
+            <p class="big-def">
+              <span class="highlight h-blue">Judicial review</span> =
+              the Supreme Court can declare a law <b>unconstitutional</b>.
+            </p>
+
+            <h3>🕰️ Historical context students must know</h3>
+            <p class="p">
+              In the early 1800s, the Supreme Court under <b>John Marshall</b> strengthened federal courts.
+              Big question: who gets the <span class="highlight h-amber">final say</span> on what the Constitution means?
+            </p>
+
+            <div class="quote">
+              <p class="mnemonic">🧠 Mnemonic: “Judges REVIEW rules”</p>
+              <p class="p">If you see “review,” think “courts checking laws.”</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📌 Regents example to memorize</h3>
+            <p class="p">
+              <b>Marbury v. Madison (1803)</b> ⚖️
+              <br />
+              Marshall says it is the duty of the courts to say what the law is.
+              If a law conflicts with the Constitution, the <b>Constitution wins</b>.
+            </p>
+
+            <div class="badge-row">
+              <span class="badge"><span class="dot" style="background:var(--blue)"></span> Clue words: Supreme Court, unconstitutional</span>
+              <span class="badge"><span class="dot" style="background:var(--pink)"></span> Outside info ready</span>
+            </div>
+
+            <div class="stem">
+              <b>Outside-info sentence stem:</b><br />
+              “In <b>Marbury v. Madison (1803)</b>, the Supreme Court established <b>judicial review</b>, meaning the Court can strike down laws that conflict with the Constitution, expanding the power of the judicial branch.”
+            </div>
+
+            <p class="p" style="margin-top:10px;">
+              <i>Regents clue:</i> If the prompt says “ruled unconstitutional,” this is your answer.
+            </p>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div>🔍 Judicial Review = Supreme Court can strike down laws</div>
+          <div class="controls">
+            <div class="progress">
+              <span id="count5">5</span>/<span id="total5">7</span>
+              <div class="bar"><div id="bar5"></div></div>
+            </div>
+            <button class="btn" data-prev>◀ Prev</button>
+            <button class="btn" data-next>Next ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: INDIVIDUAL RIGHTS -->
+      <section class="slide">
+        <div class="topbar">
+          <div class="chip">5) 🧍‍♀️🧍‍♂️ Individual Rights</div>
+          <div class="chip">Clue: “Bill of Rights”</div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3>✅ What it is (easy)</h3>
+            <p class="big-def">
+              <span class="highlight h-red">Individual rights</span> =
+              freedoms protected from government interference, especially in the <b>Bill of Rights</b>.
+            </p>
+
+            <h3>🕰️ Historical context students must know</h3>
+            <p class="p">
+              Many people opposed the Constitution because they feared the national government would abuse power.
+              A major compromise was adding the <span class="highlight h-amber">Bill of Rights</span> to protect freedom of
+              speech, religion, press, and assembly.
+            </p>
+
+            <div class="quote">
+              <p class="mnemonic">🧠 Mnemonic: “RAPPS” (First Amendment)</p>
+              <p class="p"><b>R</b>eligion • <b>A</b>ssembly • <b>P</b>ress • <b>P</b>etition • <b>S</b>peech</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📌 Regents examples to memorize (pick ONE)</h3>
+            <ul class="bullets">
+              <li><b>Option A:</b> First Amendment, right to <span class="highlight h-lime">assemble</span> (protest imagery)</li>
+              <li><b>Option B:</b> <b>Miranda</b> rights (1966), rights of the accused</li>
+              <li><b>Option C:</b> <b>Patriot Act</b> debate (2001), security vs civil liberties</li>
+            </ul>
+
+            <div class="stem">
+              <b>Outside-info sentence stem:</b><br />
+              “The Bill of Rights protects <b>individual rights</b> like freedom of speech and peaceful assembly.
+              For example, the First Amendment protects protest and organizing, which has been used by reform movements such as the women’s suffrage movement.”
+            </div>
+
+            <h3 style="margin-top:14px;">⚡ Regents clue</h3>
+            <p class="p">
+              If you see words like <i>speech, press, protest, religion, searches, due process</i>,
+              think: <span class="highlight h-red">Individual Rights</span>.
+            </p>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div>🧍‍♂️ Individual Rights = Bill of Rights protects people</div>
+          <div class="controls">
+            <div class="progress">
+              <span id="count6">6</span>/<span id="total6">7</span>
+              <div class="bar"><div id="bar6"></div></div>
+            </div>
+            <button class="btn" data-prev>◀ Prev</button>
+            <button class="btn" data-next>Next ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: LADDER SUMMARY -->
+      <section class="slide">
+        <div class="topbar">
+          <div class="chip">🪜 The F.C.S.J.I. Ladder</div>
+          <div class="chip">“When government gets powerful, what stops it?”</div>
+        </div>
+
+        <div class="two-col" style="height: calc(100% - 74px);">
+          <div class="card">
+            <h3 style="margin-bottom:6px;">🔥 Say it with me</h3>
+            <p class="big-def" style="margin-top:0;">
+              When government gets powerful, what stops it?
+            </p>
+
+            <div class="ladder">
+              <div class="step">
+                <div class="num" style="background:var(--lime);">F</div>
+                <p><b>Federalism</b> splits power between <b>national</b> and <b>state</b> levels.</p>
+              </div>
+              <div class="step">
+                <div class="num" style="background:var(--violet);">S</div>
+                <p><b>Separation of Powers</b> splits power into <b>three branches</b>.</p>
+              </div>
+              <div class="step">
+                <div class="num" style="background:var(--amber);">C</div>
+                <p><b>Checks & Balances</b> lets branches <b>stop each other</b>.</p>
+              </div>
+              <div class="step">
+                <div class="num" style="background:var(--blue);">J</div>
+                <p><b>Judicial Review</b> lets courts block <b>unconstitutional</b> laws.</p>
+              </div>
+              <div class="step">
+                <div class="num" style="background:var(--red);">I</div>
+                <p><b>Individual Rights</b> protects <b>people</b> from government abuse.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🎯 15-second MC strategy</h3>
+            <p class="p"><b>Step 1:</b> Spot the clue word.</p>
+            <p class="p"><b>Step 2:</b> Say the label out loud in your head.</p>
+            <p class="p"><b>Step 3:</b> Prove it with one phrase from the stimulus.</p>
+
+            <div class="stem" style="margin-top:14px;">
+              <b>Fast “prove it” sentence:</b><br />
+              “This is about <b>_____</b> because the stimulus shows <b>_____</b>.”
+            </div>
+
+            <div class="quote" style="margin-top:14px;">
+              <p class="mnemonic">🧠 One-minute memory goal</p>
+              <p class="p">Memorize <b>one</b> outside-info example per principle. That is 5 total.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div>🪜 F.C.S.J.I. = the “power blockers” ladder</div>
+          <div class="controls">
+            <div class="progress">
+              <span id="count7">7</span>/<span id="total7">7</span>
+              <div class="bar"><div id="bar7"></div></div>
+            </div>
+            <button class="btn" data-prev>◀ Prev</button>
+            <button class="btn" data-next>Restart ↻</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      let idx = 0;
+
+      function setProgress(){
+        const total = slides.length;
+        slides.forEach((_, i) => {
+          const n = i + 1;
+          const countEl = document.getElementById("count"+n);
+          const totalEl = document.getElementById("total"+n);
+          const barEl = document.getElementById("bar"+n);
+          if(countEl) countEl.textContent = n;
+          if(totalEl) totalEl.textContent = total;
+          if(barEl) barEl.style.width = (n/total*100) + "%";
+        });
+      }
+
+      function show(i){
+        idx = (i + slides.length) % slides.length;
+        slides.forEach(s => s.classList.remove("active"));
+        slides[idx].classList.add("active");
+        setProgress();
+      }
+
+      function next(){ show(idx + 1); }
+      function prev(){ show(idx - 1); }
+
+      document.addEventListener("keydown", (e) => {
+        if(e.key === "ArrowRight" || e.key === "PageDown" || e.key === " "){ e.preventDefault(); next(); }
+        if(e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); prev(); }
+        if(e.key.toLowerCase() === "r"){ show(0); }
+      });
+
+      document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => {
+        if(idx === slides.length - 1) show(0); else next();
+      }));
+      document.querySelectorAll("[data-prev]").forEach(b => b.addEventListener("click", prev));
+
+      setProgress();
+    })();
+  </script>
+</body>
+</html>
